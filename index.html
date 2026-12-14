@@ -102,6 +102,7 @@
   }
   .key:active{transform:translateY(2px);border-bottom-width:2px}
   .key.wide{min-width:72px}
+  .key .ki{font-weight:800}
   .key-hi{background:var(--pink);color:#fff;border-color:var(--pink-deep);border-bottom-color:var(--pink-deep)}
   .hint{text-align:center;font-size:11px;color:var(--ink-soft);margin-top:10px;line-height:1.7}
   .overlay{
@@ -125,34 +126,92 @@
     border-radius:10px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;color:var(--ink);
   }
   .mini-btn:active{transform:translateY(2px);border-bottom-width:1px}
-  @media(max-width:720px){
-    body{padding:8px 10px calc(12px + env(safe-area-inset-bottom,0px));align-items:flex-start}
-    .wrap{max-width:520px}
+  /* ===== 移动端公共：按键常驻屏幕底部，触摸友好 ===== */
+  @media(max-width:720px), (orientation:landscape) and (max-height:520px){
+    body{align-items:flex-start}
     header{gap:8px}
     .subtitle{display:none}
     .stat{min-width:0;padding:5px 9px;flex:1}
     .stat b{font-size:16px}
-    .main{grid-template-columns:1fr 1fr;gap:10px}
+    .brand-mark{width:38px;height:38px;border-radius:12px}
+    .brand-mark canvas{width:30px;height:30px}
+    h1{font-size:18px}
+
+    .controls{
+      position:fixed;left:0;right:0;bottom:0;z-index:30;
+      display:grid;margin:0;gap:6px;
+      grid-template-columns:repeat(6,1fr);
+      padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));
+      background:linear-gradient(to top, var(--cream) 74%, rgba(255,246,238,0));
+      border-top:2px solid var(--line);
+    }
+    .controls .key{
+      width:100%;min-width:0;flex:none;margin:0;
+      min-height:50px;padding:6px 4px;font-size:13px;
+      display:flex;align-items:center;justify-content:center;gap:2px;
+      border-radius:14px;
+    }
+    .controls .key .kt{display:none}
+    .controls .key .ki{font-size:22px;line-height:1}
+    .key[data-act=rotate]{grid-area:rot;background:var(--pink);color:#fff;border-color:var(--pink-deep);border-bottom-color:var(--pink-deep)}
+    .key[data-act=left]  {grid-area:lef}
+    .key[data-act=down]  {grid-area:dwn}
+    .key[data-act=right] {grid-area:rgt}
+    .key[data-act=hold]  {grid-area:hld}
+    .key[data-act=drop]  {grid-area:drp}
+    .hint{margin:8px 0 4px}
+    .hint .kb{display:none}
+  }
+
+  /* ===== 竖屏：棋盘在上，信息面板在下，底部左移右攻分栏 ===== */
+  @media(max-width:720px) and (orientation:portrait){
+    body{padding:8px 10px calc(140px + env(safe-area-inset-bottom,0px))}
+    .wrap{max-width:520px}
+    .main{grid-template-columns:1fr 1fr;gap:8px}
     .board-box{grid-column:1/-1;grid-row:1}
-    #board{width:min(260px, calc((100vh - 205px)/2));height:auto;aspect-ratio:1/2;max-width:100%}
+    #board{
+      width:min(260px, calc((100vh - 250px)/2));
+      width:min(260px, calc((100dvh - 250px)/2));
+      height:auto;aspect-ratio:1/2;max-width:100%;
+    }
     .side-left{grid-column:1;grid-row:2}
     .side-right{grid-column:2;grid-row:2}
     .panel{padding:10px}
-    #nextCanvas{height:140px}
-    #holdCanvas{height:70px}
-    .key{padding:11px 8px;min-height:44px;font-size:13px;flex:1;min-width:60px}
-    .key.wide{min-width:78px}
-    .hint .kb{display:none}
+    #nextCanvas{height:132px}
+    #holdCanvas{height:68px}
+    .controls{
+      grid-template-columns:repeat(6,1fr);
+      grid-template-areas:
+        "lef dwn rgt rot rot rot"
+        "lef dwn rgt drp drp hld";
+    }
+    .key[data-act=rotate] .ki{font-size:26px}
+    .key[data-act=rotate] .kt{display:inline;font-size:14px;margin-left:4px}
   }
-  @media(max-width:720px) and (orientation:landscape){
-    body{padding:8px}
-    header{margin-bottom:6px}
-    .main{grid-template-columns:1fr 1fr 1fr;gap:8px}
+
+  /* ===== 横屏：三栏并排，控制栏压成单行（按高度判断，兼容大屏手机） ===== */
+  @media(orientation:landscape) and (max-height:520px){
+    body{padding:6px 8px calc(76px + env(safe-area-inset-bottom,0px))}
+    header{margin-bottom:6px;flex-wrap:nowrap}
+    .wrap{max-width:none}
+    .main{grid-template-columns:140px 1fr 168px;gap:8px}
     .board-box{grid-column:2;grid-row:1}
     .side-left{grid-column:1;grid-row:1}
     .side-right{grid-column:3;grid-row:1}
-    #board{width:min(260px, calc((100vh - 120px)/2));height:auto;aspect-ratio:1/2;max-width:none}
-    .controls{margin-top:8px}
+    .panel{padding:8px}
+    #nextCanvas{height:120px}
+    #holdCanvas{height:60px}
+    #board{
+      width:min(300px, calc((100vh - 130px)/2));
+      width:min(300px, calc((100dvh - 130px)/2));
+      height:auto;aspect-ratio:1/2;max-width:none;
+    }
+    .controls{
+      grid-template-areas:"lef dwn rgt rot drp hld";
+      padding:5px 10px calc(6px + env(safe-area-inset-bottom,0px));
+      gap:5px;
+    }
+    .controls .key{min-height:46px}
   }
 </style>
 </head>
@@ -216,12 +275,12 @@
   </div>
 
   <div class="controls">
-    <div class="key" data-act="left">← 左</div>
-    <div class="key key-hi" data-act="rotate">↻ 旋转变形</div>
-    <div class="key" data-act="right">右 →</div>
-    <div class="key" data-act="down">↓ 软降</div>
-    <div class="key wide" data-act="drop">⇣ 硬降</div>
-    <div class="key wide" data-act="hold">C 暂存</div>
+    <div class="key" data-act="left"><span class="ki">←</span><span class="kt"> 左</span></div>
+    <div class="key key-hi" data-act="rotate"><span class="ki">↻</span><span class="kt"> 旋转变形</span></div>
+    <div class="key" data-act="right"><span class="ki">→</span><span class="kt"> 右</span></div>
+    <div class="key" data-act="down"><span class="ki">↓</span><span class="kt"> 软降</span></div>
+    <div class="key wide" data-act="drop"><span class="ki">⇣</span><span class="kt"> 硬降</span></div>
+    <div class="key wide" data-act="hold"><span class="ki">⧉</span><span class="kt"> C 暂存</span></div>
   </div>
   <div class="hint"><span class="kb">键盘：← → 移动 · ↑/X 旋转 · Z 反转 · ↓ 软降 · 空格 硬降 · C 暂存 · P 暂停<br></span>消除 1~4 行分别得 100/300/500/800 分，连续消除有倍率与小费加成</div>
 </div>
@@ -718,16 +777,60 @@
   });
 
   function bindKey(el){
-    var act=el.getAttribute('data-act'),timer=null;
+    var act=el.getAttribute('data-act'),timer=null,speedTimer=null;
     var repeat=(act==='left'||act==='right'||act==='down');
-    function begin(e){e.preventDefault();action(act);if(repeat)timer=setInterval(function(){action(act);},110);}
-    function end(){if(timer){clearInterval(timer);timer=null;}}
+    function tick(){action(act);}
+    function begin(e){
+      e.preventDefault();action(act);
+      if(repeat){
+        timer=setInterval(tick,110);
+        speedTimer=setTimeout(function(){
+          if(timer){clearInterval(timer);timer=setInterval(tick,60);}
+        },320);
+      }
+    }
+    function end(){
+      if(timer){clearInterval(timer);timer=null;}
+      if(speedTimer){clearTimeout(speedTimer);speedTimer=null;}
+    }
     el.addEventListener('pointerdown',begin);
     el.addEventListener('pointerup',end);
     el.addEventListener('pointerleave',end);
     el.addEventListener('pointercancel',end);
   }
   Array.prototype.forEach.call(document.querySelectorAll('.key'),bindKey);
+
+  /* 手机上也可以直接按住棋盘滑动：左右移动、下滑软降、上滑或轻点旋转 */
+  (function(){
+    var swipe=null;
+    boardCv.addEventListener('pointerdown',function(e){
+      if(phase!=='playing')return;
+      swipe={x:e.clientX,y:e.clientY,moved:false};
+    });
+    boardCv.addEventListener('pointermove',function(e){
+      if(!swipe||phase!=='playing')return;
+      var cell=boardCv.getBoundingClientRect().width/COLS||26;
+      var dx=e.clientX-swipe.x, dy=e.clientY-swipe.y;
+      while(Math.abs(dx)>=cell){
+        var dir=dx>0?1:-1;
+        action(dir>0?'right':'left');
+        swipe.x+=dir*cell;dx-=dir*cell;swipe.moved=true;
+      }
+      while(dy>=cell){
+        action('down');
+        swipe.y+=cell;dy-=cell;swipe.moved=true;
+      }
+    });
+    boardCv.addEventListener('pointerup',function(e){
+      if(!swipe)return;
+      var dx=e.clientX-swipe.x, dy=e.clientY-swipe.y;
+      if(phase==='playing'&&(!swipe.moved||(dy<-28&&Math.abs(dy)>Math.abs(dx)))){
+        tryRotate(1);drawSideCanvases();
+      }
+      swipe=null;
+    });
+    boardCv.addEventListener('pointercancel',function(){swipe=null;});
+  })();
 
   setupHiDPI();
   board=[];for(var i=0;i<ROWS;i++)board.push(new Array(COLS).fill(null));
